@@ -1,0 +1,20 @@
+# art-kiosk.apk 와 VERSION.txt 가 올라오면 v<버전> Release 를 만든다.
+# 키오스크 앱이 이 저장소의 최신 Release 를 보고 스스로 업데이트한다. (비밀 열쇠 필요 없음)
+name: release
+on:
+  push:
+    branches: [main]
+    paths: ["art-kiosk.apk", "VERSION.txt"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Release 만들기
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          VER=$(tr -d '[:space:]' < VERSION.txt)
+          gh release create "v$VER" art-kiosk.apk --title "v$VER" --notes "키오스크 $VER" --latest \
+            || gh release upload "v$VER" art-kiosk.apk --clobber
